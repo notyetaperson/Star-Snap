@@ -1,0 +1,10 @@
+{
+  "name": "star-snap",
+  "private": true,
+  "description": "Intergalactic destruction simulator (Three.js)",
+  "scripts": {
+    "start": "npx --yes serve . -l 5173 --cors",
+    "start:py": "python run.py",
+    "dev": "npm start"
+  }
+}

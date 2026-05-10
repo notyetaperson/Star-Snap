@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Star Snap — Planet destruction</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/main.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.175.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.175.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="c" aria-label="3D view"></canvas>
+
+    <div id="start-screen">
+      <div class="start-screen__vignette" aria-hidden="true"></div>
+      <div class="start-screen__scanlines" aria-hidden="true"></div>
+      <div class="start-screen__corners" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="start-screen__main">
+        <div class="start-screen__hero">
+          <div class="start-screen__brand" aria-hidden="true"></div>
+          <p class="start-screen__eyebrow">ORBITAL WEAPONS TESTBED // CLASS-Ω CLEARANCE</p>
+          <h1 class="start-screen__title" data-text="STAR SNAP">STAR SNAP</h1>
+          <p class="tagline">Select target world · Arm kinetic suite · Reduce to debris</p>
+        </div>
+        <div class="start-screen__deck">
+        <button type="button" id="forge-planet-btn" class="forge-planet-btn" aria-label="Design a custom procedural planet">
+          <span class="forge-planet-btn__aurora" aria-hidden="true"></span>
+          <span class="forge-planet-btn__ring forge-planet-btn__ring--outer" aria-hidden="true"></span>
+          <span class="forge-planet-btn__ring forge-planet-btn__ring--inner" aria-hidden="true"></span>
+          <span class="forge-planet-btn__content">
+            <span class="forge-planet-btn__glyph" aria-hidden="true">⬢</span>
+            <span class="forge-planet-btn__labels">
+              <span class="forge-planet-btn__kicker">Procedural lab</span>
+              <span class="forge-planet-btn__title">Forge a custom world</span>
+            </span>
+            <span class="forge-planet-btn__chev" aria-hidden="true">➜</span>
+          </span>
+        </button>
+        <div id="planet-grid" class="planet-grid"></div>
+        <div id="creative-panel" class="creative-panel hidden" aria-label="Creative planet designer">
+          <p class="creative-panel__title">Creative planet</p>
+          <label class="creative-field">
+            <span>Name</span>
+            <input type="text" id="creative-name" maxlength="48" placeholder="My world" autocomplete="off" />
+          </label>
+          <label class="creative-field creative-field--range">
+            <span>Size <output id="creative-size-out" for="creative-size">1×</output></span>
+            <input type="range" id="creative-size" min="35" max="250" value="100" />
+          </label>
+          <label class="creative-field creative-field--range">
+            <span>Moons <output id="creative-moons-out" for="creative-moons">2</output></span>
+            <input type="range" id="creative-moons" min="0" max="8" step="1" value="2" />
+          </label>
+          <p class="creative-panel__hint creative-panel__hint--section">Surface noise</p>
+          <label class="creative-field creative-field--range">
+            <span>Detail <output id="creative-detail-out" for="creative-detail">1.00</output></span>
+            <input type="range" id="creative-detail" min="65" max="155" step="5" value="100" />
+          </label>
+          <label class="creative-field creative-field--range">
+            <span>Warp / chaos <output id="creative-warp-out" for="creative-warp">38%</output></span>
+            <input type="range" id="creative-warp" min="0" max="100" step="2" value="38" />
+          </label>
+          <label class="creative-field creative-field--range">
+            <span>Color sharpness <output id="creative-sharp-out" for="creative-sharp">1.05</output></span>
+            <input type="range" id="creative-sharp" min="75" max="145" step="5" value="105" />
+          </label>
+          <label class="creative-field creative-field--range">
+            <span>Polar ice caps <output id="creative-polar-out" for="creative-polar">0%</output></span>
+            <input type="range" id="creative-polar" min="0" max="90" step="5" value="0" />
+          </label>
+          <p class="creative-panel__hint creative-panel__hint--section">Planet surface (lighting)</p>
+          <label class="creative-field creative-field--range">
+            <span>Roughness <output id="creative-rough-out" for="creative-rough">0.88</output></span>
+            <input type="range" id="creative-rough" min="25" max="100" step="1" value="88" />
+          </label>
+          <label class="creative-field creative-field--range">
+            <span>Metalness <output id="creative-metal-out" for="creative-metal">0.12</output></span>
+            <input type="range" id="creative-metal" min="0" max="75" step="1" value="12" />
+          </label>
+          <label class="creative-field creative-field--range">
+            <span>Reflections <output id="creative-env-out" for="creative-env">0.65</output></span>
+            <input type="range" id="creative-env" min="15" max="160" step="5" value="65" />
+          </label>
+          <p class="creative-panel__hint creative-panel__hint--section">Moons</p>
+          <label class="creative-field creative-field--range">
+            <span>Relative size <output id="creative-moon-size-out" for="creative-moon-size">1.00×</output></span>
+            <input type="range" id="creative-moon-size" min="45" max="175" step="5" value="100" />
+          </label>
+          <label class="creative-field creative-field--range">
+            <span>Orbit distance <output id="creative-moon-dist-out" for="creative-moon-dist">1.00×</output></span>
+            <input type="range" id="creative-moon-dist" min="70" max="145" step="5" value="100" />
+          </label>
+          <label class="creative-field creative-field--range">
+            <span>Orbit speed <output id="creative-moon-speed-out" for="creative-moon-speed">1.00×</output></span>
+            <input type="range" id="creative-moon-speed" min="35" max="220" step="5" value="100" />
+          </label>
+          <label class="creative-field">
+            <span>Seed <em class="creative-field__em">(optional — blank = random)</em></span>
+            <input type="number" id="creative-seed" min="0" step="1" placeholder="Random" autocomplete="off" />
+          </label>
+          <p class="creative-panel__hint">Surface layers — check to include, weight controls blend</p>
+          <div id="creative-biomes" class="creative-biomes"></div>
+          <div class="creative-actions">
+            <button type="button" id="creative-shuffle" class="btn-secondary">Reshuffle surface</button>
+          </div>
+        </div>
+        <div class="play-cta-wrap">
+          <button type="button" id="play-btn" class="btn-primary">Play</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hud" class="hidden">
+      <div class="hud-top hud-panel">
+        <div class="row">
+          <span class="planet-name" id="hud-planet">—</span>
+          <span class="hint" id="hud-hint">Click to fire</span>
+        </div>
+      </div>
+
+      <aside class="weapon-dock hud-panel">
+        <div id="weapon-list" class="weapon-list"></div>
+        <div id="weapon-tabs" class="weapon-tabs"></div>
+      </aside>
+
+      <div class="hud-actions">
+        <button type="button" id="btn-menu" title="Pause (Esc / Pause)">Menu</button>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <div id="touch-flight-pad" class="touch-flight-pad hidden" aria-hidden="true">
+      <div class="touch-flight-pad__wasd">
+        <button type="button" class="touch-key touch-key--wide" data-code="KeyW" aria-label="Thrust forward">W</button>
+        <div class="touch-flight-pad__row">
+          <button type="button" class="touch-key" data-code="KeyA" aria-label="Strafe yaw left">A</button>
+          <button type="button" class="touch-key" data-code="KeyS" aria-label="Brake or reverse">S</button>
+          <button type="button" class="touch-key" data-code="KeyD" aria-label="Strafe yaw right">D</button>
+        </div>
+      </div>
+      <button type="button" class="touch-key touch-key--hyper" data-code="ShiftLeft" aria-label="Hyperspeed">15×</button>
+    </div>
+
+    <div id="touch-orbit-pad" class="touch-orbit-pad hidden" aria-hidden="true">
+      <div class="touch-orbit-pad__row">
+        <button type="button" class="touch-orbit-key" id="touch-orbit-zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" class="touch-orbit-key touch-orbit-key--fire" id="touch-orbit-fire" aria-label="Fire at screen center">
+          Fire
+        </button>
+        <button type="button" class="touch-orbit-key" id="touch-orbit-zoom-in" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+
+    <div id="pause-menu" class="pause-menu hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="pause-menu-title">
+      <div class="pause-menu__panel">
+        <h2 id="pause-menu-title" class="pause-menu__title">Paused</h2>
+        <p class="pause-menu__hint">Press <kbd>Esc</kbd> or <kbd>Pause</kbd> to resume</p>
+        <div class="pause-menu__actions">
+          <button type="button" id="pause-resume" class="btn-primary">Resume</button>
+          <button type="button" id="pause-quit" class="btn-secondary">Quit to menu</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
